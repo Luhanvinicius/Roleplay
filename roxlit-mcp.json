@@ -1,0 +1,11 @@
+{
+  "name": "my-roblox-game",
+  "tree": "./.roxlit-mcp",
+  "config": {
+    "excludeServices": [
+      "CoreGui",
+      "CorePackages"
+    ],
+    "scriptSourceMode": "external"
+  }
+}

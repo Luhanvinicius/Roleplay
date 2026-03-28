@@ -1,0 +1,9 @@
+.git/
+.roxlit/
+.claude/
+.cursor/
+.vscode/
+.windsurf/
+.github/
+node_modules/
+src/

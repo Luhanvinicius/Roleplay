@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "roxlit": {
+      "type": "stdio",
+      "command": "C:/Users/luhan/.roxlit/bin/roxlit-mcp.exe"
+    }
+  }
+}
