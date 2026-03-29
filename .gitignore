@@ -1,0 +1,13 @@
+.DS_Store
+.idea
+.vscode
+*.lock
+.roxlit/
+.gemini/
+.mcp.json
+roxlit-mcp.json
+.antigravityignore
+.roxlit-mcp-ignore
+aftman.toml
+!src/
+!default.project.json

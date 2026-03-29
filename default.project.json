@@ -24,7 +24,13 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "$ignoreUnknownInstances": true,
-      "$path": "src/ReplicatedStorage"
+      "$path": "src/ReplicatedStorage",
+      "InventoryEvent": {
+        "$className": "RemoteEvent"
+      },
+      "PermissionEvent": {
+        "$className": "RemoteEvent"
+      }
     },
     "ReplicatedFirst": {
       "$className": "ReplicatedFirst",
