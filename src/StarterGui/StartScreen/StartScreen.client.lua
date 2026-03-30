@@ -25,7 +25,7 @@ local BACKGROUND_COLOR = Color3.fromRGB(10, 10, 15)
 -- SONS
 local SOUND_HOVER = "rbxassetid://6895079853"
 local SOUND_CLICK = "rbxassetid://130113322"
-local MUSIC_ID = "rbxassetid://1837879080" 
+local MUSIC_ID = "rbxassetid://133498554139200" 
 
 local bgMusic = Instance.new("Sound")
 bgMusic.Name = "BackgroundMusic"
@@ -239,6 +239,13 @@ blurToggle.Parent = settingsView
 local backBtnS = createStyledButton("Back", "VOLTAR", UDim2.fromOffset(440, 50), Color3.fromRGB(80, 40, 40))
 backBtnS.Position = UDim2.fromOffset(30, 320)
 backBtnS.Parent = settingsView
+
+musicToggle.MouseButton1Click:Connect(function()
+    musicOn = not musicOn
+    toggleMusic(musicOn)
+    musicToggle.Text = "Música: " .. (musicOn and "ON" or "OFF")
+    print("[SETTINGS] Música " .. (musicOn and "ativada" or "desativada"))
+end)
 
 backBtnS.MouseButton1Click:Connect(function() switchView(menuView) end)
 blurToggle.MouseButton1Click:Connect(function()

@@ -31,10 +31,12 @@ function Hotbar.new(parent)
     layout.Parent = container
 
     local slots = {}
+    self.HoveredSlot = nil
 
     local function createSlot(id)
-        local slot = Instance.new("Frame")
+        local slot = Instance.new("TextButton") -- Changed to Button for modal/hover
         slot.Name = "Slot" .. id
+        slot.Text = ""
         slot.Size = UDim2.fromOffset(60, 60)
         slot.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
         slot.BackgroundTransparency = 0.3
@@ -46,14 +48,23 @@ function Hotbar.new(parent)
         stroke.Color = Color3.fromRGB(0, 170, 255)
         stroke.Transparency = 1 -- Start transparent
         stroke.Parent = slot
+
+        slot.MouseEnter:Connect(function() 
+            self.HoveredSlot = id 
+            TweenService:Create(stroke, TweenInfo.new(0.2), {Transparency = 0.4}):Play()
+        end)
+        slot.MouseLeave:Connect(function() 
+            if self.HoveredSlot == id then self.HoveredSlot = nil end
+            TweenService:Create(stroke, TweenInfo.new(0.2), {Transparency = 1}):Play()
+        end)
         
         local icon = Instance.new("ImageLabel")
         icon.Name = "Icon"
-        icon.Size = UDim2.fromScale(0.7, 0.7)
-        icon.Position = UDim2.fromScale(0.5, 0.45)
+        icon.Size = UDim2.fromScale(0.75, 0.75)
+        icon.Position = UDim2.fromScale(0.5, 0.4) -- Centered slightly higher
         icon.AnchorPoint = Vector2.new(0.5, 0.5)
         icon.BackgroundTransparency = 1
-        icon.ZIndex = 5
+        icon.ZIndex = 10 -- Higher depth
         icon.Visible = false
         icon.Parent = slot
         
@@ -84,9 +95,12 @@ function Hotbar.new(parent)
 
     for i = 1, 5 do createSlot(i) end
 
-    function self:UpdateSlot(id, data)
+    function self:UpdateSlot(id, data, onDragStart)
         local slot = slots[id]
         if not slot then return end
+        
+        -- CLEAR OLD CONNECTIONS
+        if slot.Conn then slot.Conn:Disconnect() end
         
         if data and data.ItemId then
             local itemData = ItemModule.Get(data.ItemId)
@@ -94,6 +108,12 @@ function Hotbar.new(parent)
                 slot.Icon.Image = itemData.Icon
                 slot.Icon.Visible = true
                 slot.Qty.Text = data.Amount > 1 and "x" .. data.Amount or ""
+                
+                slot.Conn = slot.Frame.InputBegan:Connect(function(input)
+                    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                        onDragStart(data, id)
+                    end
+                end)
                 return
             end
         end

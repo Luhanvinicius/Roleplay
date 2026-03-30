@@ -30,6 +30,12 @@
       },
       "PermissionEvent": {
         "$className": "RemoteEvent"
+      },
+      "JobEvent": {
+        "$className": "RemoteEvent"
+      },
+      "AdminEvent": {
+        "$className": "RemoteEvent"
       }
     },
     "ReplicatedFirst": {

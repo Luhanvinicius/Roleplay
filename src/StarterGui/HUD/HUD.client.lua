@@ -31,13 +31,25 @@ local status = StatusBars.new(screenGui)
 local notify = Notifications.new(screenGui)
 local info = Info.new(screenGui)
 
--- WAIT FOR GAME START
+-- WAIT FOR GAME START (Force Off)
+screenGui.Enabled = false
+
 task.spawn(function()
+    print("[HUD] Aguardando clique em 'JOGAR' para iniciar...")
     if not player:GetAttribute("InGame") then
         repeat task.wait(0.5) until player:GetAttribute("InGame") == true
     end
+    
+    -- SMALL DELAY FOR FADE
+    task.wait(1.5)
     screenGui.Enabled = true
-    notify:Notify("INICIANDO SISTEMAS...", "INFO")
+    print("[HUD] Sistema ativado após 'JOGAR'!")
+    
+    -- NOTIFICATION TEST (Initial Welcome - Moved here)
+    task.delay(2, function()
+        notify:Notify("BEM-VINDO, " .. player.Name:upper() .. "!", "SUCCESS")
+        notify:Notify("SIGA AS REGRAS DO SERVIDOR.", "INFO")
+    end)
 end)
 
 -- PLAYER STATUS VARIABLES
@@ -123,10 +135,5 @@ task.spawn(function()
     end
 end)
 
--- NOTIFICATION TEST (Initial Welcome)
-task.delay(5, function()
-    notify:Notify("BEM-VINDO, " .. player.Name:upper() .. "!", "SUCCESS")
-    notify:Notify("SIGA AS REGRAS DO SERVIDOR.", "INFO")
-end)
-
-print("[HUD] Sistema iniciado com sucesso.")
+-- HUD Controller Ready
+print("[HUD] Sistema iniciado e aguardando sessão ativa.")

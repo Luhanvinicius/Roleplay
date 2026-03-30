@@ -75,39 +75,66 @@ function InventoryGrid.new(parent)
         if not state then task.delay(0.3, function() mainFrame.Visible = false end) end
     end
 
-    function self:Update(inventoryTable, onDragStart)
-        -- CLEAR ONLY THE SLOTS
-        for _, child in pairs(itemsContainer:GetChildren()) do
-            if child:IsA("TextButton") then child:Destroy() end
-        end
-        
-        for i = 1, 20 do
-            local data = inventoryTable[i]
-            
-            local slot = Instance.new("TextButton")
-            slot.Name = "Slot_" .. i
-            slot.Text = ""
-            slot.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-            slot.BackgroundTransparency = 0.5 -- Transparent for Empty
-            slot.Parent = itemsContainer
-            Instance.new("UICorner", slot).CornerRadius = UDim.new(0, 6)
-            Instance.new("UIStroke", slot).Color = Color3.new(1,1,1); slot.UIStroke.Transparency = 0.9
+    self.HoveredSlot = nil
+    self.SlotConns = {} -- Use separate table for connections
 
-            if data then
+    function self:Update(inventoryTable, onDragStart)
+        -- ENSURE WE HAVE 20 SLOTS
+        local currentSlots = {}
+        for _, child in pairs(itemsContainer:GetChildren()) do
+            if child:IsA("TextButton") and child.Name:find("Slot_") then
+                local id = tonumber(child.Name:split("_")[2])
+                currentSlots[id] = child
+            end
+        end
+
+        for i = 1, 20 do
+            local slot = currentSlots[i]
+            if not slot then
+                slot = Instance.new("TextButton")
+                slot.Name = "Slot_" .. i
+                slot.Text = ""
+                slot.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+                slot.BackgroundTransparency = 0.5
+                slot.Parent = itemsContainer
+                Instance.new("UICorner", slot).CornerRadius = UDim.new(0, 6)
+                Instance.new("UIStroke", slot).Color = Color3.new(1,1,1); slot.UIStroke.Transparency = 0.9
+
+                slot.MouseEnter:Connect(function() self.HoveredSlot = i end)
+                slot.MouseLeave:Connect(function() if self.HoveredSlot == i then self.HoveredSlot = nil end end)
+            end
+
+            -- CLEAR CONTENT FOR UPDATE
+            for _, child in pairs(slot:GetChildren()) do
+                if not child:IsA("UICorner") and not child:IsA("UIStroke") then child:Destroy() end
+            end
+            
+            -- Disconnect old connection if it exists
+            if self.SlotConns[i] then 
+                self.SlotConns[i]:Disconnect() 
+                self.SlotConns[i] = nil
+            end
+
+            -- RE-POPULATE IF DATA EXISTS
+            local data = inventoryTable[i]
+            if data and data.ItemId then
                 local itemData = ItemModule.Get(data.ItemId)
                 if itemData then
-                    slot.BackgroundTransparency = 0.1 -- Brighter for Full
+                    slot.BackgroundTransparency = 0.1
                     
                     local icon = Instance.new("ImageLabel")
-                    icon.Image = itemData.Icon
-                    icon.Size = UDim2.fromScale(0.7, 0.7)
-                    icon.Position = UDim2.fromScale(0.5, 0.45)
+                    icon.Name = "Icon"
+                    icon.Size = UDim2.fromScale(0.8, 0.8)
+                    icon.Position = UDim2.fromScale(0.5, 0.4)
                     icon.AnchorPoint = Vector2.new(0.5, 0.5)
-                    icon.BackgroundTransparency = 1
-                    icon.ZIndex = 5 -- Ensure it is visible
+                    icon.BackgroundTransparency = 1 -- Back to transparent
+                    icon.ZIndex = 50 -- Force on top
+                    icon.ScaleType = Enum.ScaleType.Fit
+                    icon.Image = (itemData and itemData.Icon) or ""
                     icon.Parent = slot
                     
                     local name = Instance.new("TextLabel")
+                    name.Name = "ItemName"
                     name.Text = itemData.Name:upper()
                     name.Size = UDim2.new(1, 0, 0, 15)
                     name.Position = UDim2.new(0, 0, 1, -15)
@@ -118,6 +145,7 @@ function InventoryGrid.new(parent)
                     name.Parent = slot
                     
                     local qty = Instance.new("TextLabel")
+                    qty.Name = "Qty"
                     qty.Text = "x" .. data.Amount
                     qty.Size = UDim2.fromOffset(25, 15)
                     qty.Position = UDim2.new(1, -25, 0, 5)
@@ -127,12 +155,19 @@ function InventoryGrid.new(parent)
                     qty.BackgroundTransparency = 1
                     qty.Parent = slot
 
-                    slot.MouseButton1Down:Connect(function()
-                        onDragStart(data, i)
+                    self.SlotConns[i] = slot.InputBegan:Connect(function(input)
+                        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                            onDragStart(data, i)
+                        end
                     end)
                 end
+            else
+                slot.BackgroundTransparency = 0.5
             end
         end
+        
+        -- UPDATE CANVAS SIZE
+        gridScroll.CanvasSize = UDim2.fromOffset(0, gridLayout.AbsoluteContentSize.Y + 20)
     end
 
     return self

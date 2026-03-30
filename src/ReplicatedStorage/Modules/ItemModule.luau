@@ -10,7 +10,7 @@ ItemModule.Items = {
     ["apple"] = {
         Id = "apple",
         Name = "Maçã",
-        Icon = "rbxassetid://10882455117", -- Verified Apple
+        Icon = "rbxassetid://15444648435", 
         Type = "FOOD",
         Description = "Recupera 10 de fome.",
         MaxStack = 10,
@@ -18,7 +18,7 @@ ItemModule.Items = {
     ["water"] = {
         Id = "water",
         Name = "Água",
-        Icon = "rbxassetid://10882455855", -- Verified Water
+        Icon = "rbxassetid://15444648286", 
         Type = "DRINK",
         Description = "Recupera 15 de sede.",
         MaxStack = 5,
@@ -26,7 +26,7 @@ ItemModule.Items = {
     ["bread"] = {
         Id = "bread",
         Name = "Pão",
-        Icon = "rbxassetid://10882455323", -- Verified Bread
+        Icon = "rbxassetid://15394145620", 
         Type = "FOOD",
         Description = "Recupera 20 de fome.",
         MaxStack = 5,
@@ -34,10 +34,18 @@ ItemModule.Items = {
     ["radio"] = {
         Id = "radio",
         Name = "Rádio",
-        Icon = "rbxassetid://10882456071", -- Verified Radio
+        Icon = "rbxassetid://10882456071", 
         Type = "TOOL",
         Description = "Comunicação rápida.",
         MaxStack = 1,
+    },
+    ["garbage_bag"] = {
+        Id = "garbage_bag",
+        Name = "Saco de Lixo",
+        Icon = "rbxassetid://91893916034813",
+        Type = "QUEST",
+        Description = "Lixo coletado das ruas.",
+        MaxStack = 50,
     },
 }
 
